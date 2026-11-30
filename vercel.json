@@ -1,5 +1,12 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "installCommand": "true"
+  "installCommand": "true",
+  "redirects": [
+    { "source": "/registro", "destination": "https://link.seedings.cl/widget/form/ewXDwMDGrEnRlknSl2Eo", "permanent": false },
+    { "source": "/conectar", "destination": "https://seedings-app.vercel.app/onboarding", "permanent": false },
+    { "source": "/subir", "destination": "https://seedings-app.vercel.app/subir", "permanent": false },
+    { "source": "/subir/:c", "destination": "https://seedings-app.vercel.app/subir?c=:c", "permanent": false },
+    { "source": "/whatsapp", "destination": "https://wa.me/56922330699", "permanent": false }
+  ]
 }
