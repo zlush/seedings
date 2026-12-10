@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { construirPayloadCaptura, horaPublicacion, filtroCampana, SIN_CAMPANA, campanaEditada } from "./captura";
+import { construirPayloadCaptura, horaPublicacion, filtroCampana, SIN_CAMPANA, campanaEditada, filtroCreador } from "./captura";
 
 describe("campanaEditada", () => {
   it("guarda el texto sin espacios sobrantes", () => {
@@ -88,5 +88,24 @@ describe("horaPublicacion", () => {
     expect(horaPublicacion(null)).toBe("—");
     expect(horaPublicacion("")).toBe("—");
     expect(horaPublicacion("cualquier cosa")).toBe("—");
+  });
+});
+
+describe("filtroCreador", () => {
+  it("busca por contenido: 'isadora' encuentra el nombre de pantalla completo", () => {
+    expect(filtroCreador("isadora")).toBe("%isadora%");
+  });
+
+  it("ignora la @ inicial y los espacios", () => {
+    expect(filtroCreador("  @pau.positivevibes ")).toBe("%pau.positivevibes%");
+  });
+
+  it("escapa los comodines que traen los @", () => {
+    expect(filtroCreador("ema_tco")).toBe("%ema\\_tco%");
+  });
+
+  it("vacío no filtra", () => {
+    expect(filtroCreador("  @ ")).toBeNull();
+    expect(filtroCreador(undefined)).toBeNull();
   });
 });

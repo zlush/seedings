@@ -7,7 +7,7 @@ import { ghlEnabled, fetchContactByInstagram, addTags, mensajesDelContacto } fro
 import { adjuntoDeMencion } from "@/lib/mencion-ghl";
 import { dimensionesImagen, pareceHistoria } from "@/lib/imagen";
 import { tienePistaDeVideo } from "@/lib/video";
-import { construirPayloadCaptura, filtroCampana } from "@/lib/captura";
+import { construirPayloadCaptura, filtroCampana, filtroCreador } from "@/lib/captura";
 
 const BUCKET = "story-backups";
 
@@ -320,7 +320,8 @@ export async function listarCapturas(
     .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana")
     .order("taken_at", { ascending: false })
     .limit(500);
-  if (filtro.username) q = q.eq("username", filtro.username);
+  const creador = filtroCreador(filtro.username);
+  if (creador) q = q.ilike("username", creador);
   const fc = filtroCampana(filtro.campana);
   if (fc?.tipo === "sin") q = q.is("campana", null);
   else if (fc) q = q.ilike("campana", fc.patron);

@@ -145,7 +145,9 @@ export function Galeria({
 
       {capturas.length === 0 && (
         <p className="mt-8 text-sm text-cream/50">
-          Todavía no hay nada guardado. Se capturan desde /descargador.
+          {filtro || campana
+            ? "No hay historias con ese filtro. Las de meses anteriores ya no están aquí: se guardan en Google Drive (Videos Seedings → Historias capturadas)."
+            : "Todavía no hay nada guardado. Se capturan desde /descargador."}
         </p>
       )}
 

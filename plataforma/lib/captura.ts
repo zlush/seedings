@@ -82,6 +82,14 @@ export function campanaEditada(texto: string | null | undefined): string | null 
 
 export type FiltroCampana ={ tipo: "contiene"; patron: string } | { tipo: "sin" };
 
+// El filtro por creador busca por contenido: las capturas que vienen del CRM se
+// guardan con el nombre de pantalla ("Isadora 👩🏻"), no con el @ exacto.
+export function filtroCreador(texto: string | null | undefined): string | null {
+  const t = (texto ?? "").trim().replace(/^@+/, "");
+  if (!t) return null;
+  return `%${t.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+}
+
 // El filtro de campaña es texto libre: "spot" trae "Camp. Spot Essence" y
 // "Campaña Difusor Spot Essence", porque los nombres del CRM no son uniformes.
 // Devuelve el patrón ILIKE con los comodines escritos por el usuario escapados.
