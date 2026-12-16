@@ -1,10 +1,61 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seedings Lab — Hacemos virales a las marcas</title>
 <meta name="description" content="Lab de marketing y viralización en Santiago de Chile. Envíos masivos a creadores reales, UGC orgánico, unboxings y reportes con métricas verificables.">
+<!-- La versión buena es la con www: seedings.cl redirige a ella (308, en Vercel)
+     y robots.txt y sitemap.xml la declaran. -->
+<link rel="canonical" href="https://www.seedings.cl/">
+<!-- Datos estructurados. Sin "logo" a propósito: falta definir la URL del logo
+     oficial y no se inventa. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.seedings.cl/#organizacion",
+      "name": "Seedings Lab",
+      "alternateName": "Seedings",
+      "url": "https://www.seedings.cl/",
+      "description": "Lab de marketing y viralización en Santiago de Chile. Envíos masivos a creadores reales, UGC orgánico, unboxings y reportes con métricas verificables.",
+      "email": "hola@m.seedings.cl",
+      "telephone": "+56922330699",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Santiago",
+        "addressCountry": "CL"
+      },
+      "sameAs": [
+        "https://instagram.com/seedings.cl",
+        "https://www.tiktok.com/@seedings.lab"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.seedings.cl/#sitio",
+      "url": "https://www.seedings.cl/",
+      "name": "Seedings Lab",
+      "inLanguage": "es-CL",
+      "publisher": { "@id": "https://www.seedings.cl/#organizacion" }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.seedings.cl/#servicio-seeding",
+      "name": "Campañas de seeding con creadores",
+      "serviceType": "Influencer seeding",
+      "description": "Enviamos tu producto a creadores reales de Chile y Latinoamérica, que generan unboxings y contenido UGC orgánico. Medimos el impacto y entregamos un reporte con métricas.",
+      "provider": { "@id": "https://www.seedings.cl/#organizacion" },
+      "areaServed": [
+        { "@type": "Country", "name": "Chile" },
+        "Latinoamérica"
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" type="image/png" href="Imagenes/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
