@@ -6,6 +6,8 @@ import { isAdmin } from "@/lib/admin";
 import { eliminarCapturas, asignarCampana } from "@/lib/captura.server";
 import { campanaEditada } from "@/lib/captura";
 
+const SIN_ACCESO = "Tu sesión se cerró o no tienes acceso. Vuelve a entrar e intenta de nuevo.";
+
 async function requireAdmin(): Promise<boolean> {
   const supabase = await createClient();
   const {
@@ -19,7 +21,7 @@ export async function cambiarCampana(
   ids: string[],
   texto: string,
 ): Promise<{ actualizadas?: number; error?: string }> {
-  if (!(await requireAdmin())) return { error: "No autorizado" };
+  if (!(await requireAdmin())) return { error: SIN_ACCESO };
   if (!ids.length) return { error: "No seleccionaste nada." };
 
   try {
@@ -27,7 +29,8 @@ export async function cambiarCampana(
     revalidatePath("/admin/capturas");
     return { actualizadas };
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "No se pudo cambiar la campaña." };
+    console.error("[capturas] asignar campaña:", e);
+    return { error: "No se pudo cambiar la campaña. Intenta de nuevo en un minuto." };
   }
 }
 
@@ -35,7 +38,7 @@ export async function cambiarCampana(
 export async function borrarCapturas(
   ids: string[],
 ): Promise<{ borradas?: number; error?: string }> {
-  if (!(await requireAdmin())) return { error: "No autorizado" };
+  if (!(await requireAdmin())) return { error: SIN_ACCESO };
   if (!ids.length) return { error: "No seleccionaste nada." };
 
   try {
@@ -43,6 +46,7 @@ export async function borrarCapturas(
     revalidatePath("/admin/capturas");
     return { borradas };
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "No se pudo borrar." };
+    console.error("[capturas] borrar:", e);
+    return { error: "No se pudo borrar. Intenta de nuevo en un minuto." };
   }
 }

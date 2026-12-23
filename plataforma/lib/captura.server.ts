@@ -320,7 +320,7 @@ export async function listarCapturas(
   let q = db
     .from("historias_capturadas")
     .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana, drive_url, miniatura_path")
-    .order("taken_at", { ascending: false })
+    .order("taken_at", { ascending: false, nullsFirst: false })
     .limit(500);
   const creador = filtroCreador(filtro.username);
   if (creador) q = q.ilike("username", creador);

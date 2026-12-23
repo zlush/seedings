@@ -1,6 +1,8 @@
 // Helpers puros de la captura de historias. Sin red ni base, para poder
 // testear la forma exacta del payload que recibe el workflow de GHL.
 
+import { normalizarHandle } from "./ig-handle";
+
 export type PayloadCapturaInput = {
   creador: string;
   contactId: string | null;
@@ -54,20 +56,38 @@ const FORMATO = new Intl.DateTimeFormat("es-CL", {
   month: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
-  hour12: false,
+  hourCycle: "h23",
 });
 
-export function horaPublicacion(iso: string | null | undefined): string {
-  if (!iso) return "—";
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+// Para leer de un vistazo en la tarjeta: "23 dic, 17:31". El mes sale de una
+// lista propia porque Intl lo abrevia distinto según la versión ("sept", "sept.").
+export function fechaTarjeta(iso: string | null | undefined): string {
+  if (!iso) return "Sin fecha";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  // es-CL ignora el "2-digit" del día y del mes y entrega "8-9"; el cero se
-  // agrega aquí para que la columna quede alineada en la galería.
-  const partes = Object.fromEntries(
-    FORMATO.formatToParts(d).map((p) => [p.type, p.value]),
-  );
+  if (Number.isNaN(d.getTime())) return "Sin fecha";
+  const partes = Object.fromEntries(FORMATO.formatToParts(d).map((p) => [p.type, p.value]));
   const cero = (v: string) => v.padStart(2, "0");
-  return `${cero(partes.day)}-${cero(partes.month)} ${cero(partes.hour)}:${cero(partes.minute)}`;
+  return `${Number(partes.day)} ${MESES[Number(partes.month) - 1]}, ${cero(partes.hour)}:${cero(partes.minute)}`;
+}
+
+// Nombre para mostrar en la tarjeta. Solo lleva "@" cuando es un usuario de
+// Instagram confirmado: las capturas que salieron de la conversación del CRM
+// (ig_media_id "ghl:…") guardan el nombre del contacto, y ponerle "@" lo hacía
+// pasar por una cuenta que no existe.
+export function nombreCreador(c: { username: string; ig_media_id: string }): string {
+  const nombre = c.username.trim().replace(/^@+/, "");
+  if (!nombre) return "Sin nombre";
+  const esCuenta = !c.ig_media_id.startsWith("ghl:") && normalizarHandle(nombre) === nombre.toLowerCase();
+  return esCuenta ? `@${nombre}` : nombre;
+}
+
+// Dónde está el archivo hoy, dicho como lo entiende el equipo. Mientras siga en
+// el panel se abre desde aquí, aunque ya tenga copia en Drive.
+export function dondeEsta(c: { url: string | null; drive_url: string | null }): "En el panel" | "En Drive" | "Sin archivo" {
+  if (c.url) return "En el panel";
+  return c.drive_url ? "En Drive" : "Sin archivo";
 }
 
 // Opción del filtro para las capturas que no tienen campaña asignada.

@@ -1,11 +1,12 @@
 import { listarCapturas, campanasDeCapturas, type CapturaGuardada } from "@/lib/captura.server";
+import { borrarCapturas, cambiarCampana } from "./actions";
 import { Galeria } from "./galeria";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Historias capturadas · Seedings" };
 
-// Lo que guardó el descargador. Filtros por @ (?ig=<handle>) y por campaña (?campana=).
+// Lo que guardó el descargador. Filtros por creador (?ig=) y por campaña (?campana=).
 export default async function CapturasPage({
   searchParams,
 }: {
@@ -15,33 +16,41 @@ export default async function CapturasPage({
 
   let capturas: CapturaGuardada[] = [];
   let campanas: string[] = [];
-  let error: string | null = null;
+  let error = false;
   try {
     [capturas, campanas] = await Promise.all([
       listarCapturas({ username: ig?.trim().toLowerCase() || undefined, campana: campana || undefined }),
       campanasDeCapturas(),
     ]);
   } catch (e) {
+    // El detalle técnico va al registro del servidor; al equipo se le dice qué
+    // hacer. Si falta una columna, falta aplicar su migración.
+    console.error("[capturas] listar:", e);
     capturas = [];
-    error = e instanceof Error ? e.message : "No pudimos leer las capturas.";
+    error = true;
   }
 
   return (
     <section className="py-8">
       <h1 className="font-display text-2xl font-semibold">Historias capturadas</h1>
       <p className="mt-1 text-sm text-cream/60">
-        Lo que el descargador guardó desde perfiles públicos. Borrar libera espacio en Supabase.
+        Las historias de Instagram que guardamos de cada creador, con las más nuevas primero.
       </p>
 
-      {error && (
+      {error ? (
         <p className="mt-6 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">
-          {error}
-          {error.includes("historias_capturadas") && " — ¿aplicaste la migración 0015?"}
-          {error.includes("campana") && " — ¿aplicaste la migración 0018?"}
+          No pudimos cargar las historias. Recarga la página en un minuto y, si sigue igual, avísale a Alfredo.
         </p>
+      ) : (
+        <Galeria
+          capturas={capturas}
+          filtro={ig ?? ""}
+          campana={campana ?? ""}
+          campanas={campanas}
+          onAsignar={cambiarCampana}
+          onBorrar={borrarCapturas}
+        />
       )}
-
-      <Galeria capturas={capturas} filtro={ig ?? ""} campana={campana ?? ""} campanas={campanas} />
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { construirPayloadCaptura, horaPublicacion, filtroCampana, SIN_CAMPANA, campanaEditada, filtroCreador } from "./captura";
+import { construirPayloadCaptura, filtroCampana, SIN_CAMPANA, campanaEditada, filtroCreador, fechaTarjeta, nombreCreador, dondeEsta } from "./captura";
 
 describe("campanaEditada", () => {
   it("guarda el texto sin espacios sobrantes", () => {
@@ -72,25 +72,6 @@ describe("construirPayloadCaptura", () => {
   });
 });
 
-describe("horaPublicacion", () => {
-  it("muestra fecha y hora en horario de Chile, no en UTC", () => {
-    // La historia de @andreasanhuezac: 21:49 UTC es 18:49 en Chile.
-    expect(horaPublicacion("2026-09-08T21:49:07+00:00")).toBe("08-09 18:49");
-  });
-
-  it("cruza el cambio de día hacia atrás", () => {
-    // 01:30 UTC del día 9 son las 22:30 del día 8 en Chile. Mostrar el día
-    // en UTC haría ver una historia como publicada mañana.
-    expect(horaPublicacion("2026-09-09T01:30:00+00:00")).toBe("08-09 22:30");
-  });
-
-  it("sin fecha devuelve una raya, no 'Invalid Date'", () => {
-    expect(horaPublicacion(null)).toBe("—");
-    expect(horaPublicacion("")).toBe("—");
-    expect(horaPublicacion("cualquier cosa")).toBe("—");
-  });
-});
-
 describe("filtroCreador", () => {
   it("busca por contenido: 'isadora' encuentra el nombre de pantalla completo", () => {
     expect(filtroCreador("isadora")).toBe("%isadora%");
@@ -107,5 +88,46 @@ describe("filtroCreador", () => {
   it("vacío no filtra", () => {
     expect(filtroCreador("  @ ")).toBeNull();
     expect(filtroCreador(undefined)).toBeNull();
+  });
+});
+
+describe("fechaTarjeta", () => {
+  it("se lee como la dice el equipo, en horario de Chile", () => {
+    expect(fechaTarjeta("2026-12-23T20:31:00+00:00")).toBe("23 dic, 17:31");
+  });
+
+  it("cruza el cambio de día hacia atrás y deja la medianoche en 00", () => {
+    expect(fechaTarjeta("2026-09-09T01:30:00+00:00")).toBe("8 sep, 22:30");
+    expect(fechaTarjeta("2026-12-24T03:05:00+00:00")).toBe("24 dic, 00:05");
+  });
+
+  it("sin fecha lo dice", () => {
+    expect(fechaTarjeta(null)).toBe("Sin fecha");
+    expect(fechaTarjeta("cualquier cosa")).toBe("Sin fecha");
+  });
+});
+
+describe("nombreCreador", () => {
+  it("pone @ solo a las cuentas de Instagram", () => {
+    expect(nombreCreador({ username: "cuenta.de_prueba", ig_media_id: "3712" })).toBe("@cuenta.de_prueba");
+    expect(nombreCreador({ username: "@cuenta.de_prueba", ig_media_id: "3712" })).toBe("@cuenta.de_prueba");
+  });
+
+  it("el nombre que viene del CRM va sin @, aunque parezca una cuenta", () => {
+    expect(nombreCreador({ username: "Persona de Prueba", ig_media_id: "ghl:abc" })).toBe("Persona de Prueba");
+    expect(nombreCreador({ username: "prueba", ig_media_id: "ghl:abc" })).toBe("prueba");
+  });
+
+  it("sin nombre lo dice", () => {
+    expect(nombreCreador({ username: "  ", ig_media_id: "ghl:abc" })).toBe("Sin nombre");
+  });
+});
+
+describe("dondeEsta", () => {
+  it("dice dónde se abre la historia", () => {
+    expect(dondeEsta({ url: "https://x/1.mp4", drive_url: null })).toBe("En el panel");
+    expect(dondeEsta({ url: "https://x/1.mp4", drive_url: "https://drive/1" })).toBe("En el panel");
+    expect(dondeEsta({ url: null, drive_url: "https://drive/1" })).toBe("En Drive");
+    expect(dondeEsta({ url: null, drive_url: null })).toBe("Sin archivo");
   });
 });
