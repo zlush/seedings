@@ -296,6 +296,7 @@ export type CapturaGuardada = {
   menciones: string[];
   captured_at: string;
   campana: string | null;
+  drive_url: string | null; // copia en Google Drive, si ya se respaldó
   url: string | null; // firmada, para ver la miniatura
 };
 
@@ -317,7 +318,7 @@ export async function listarCapturas(
   const db = createAdminClient();
   let q = db
     .from("historias_capturadas")
-    .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana")
+    .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana, drive_url")
     .order("taken_at", { ascending: false })
     .limit(500);
   const creador = filtroCreador(filtro.username);

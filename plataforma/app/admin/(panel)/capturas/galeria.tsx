@@ -200,22 +200,37 @@ export function Galeria({
                       la hora del aviso cuando algo no se descargó. */}
                   {horaPublicacion(c.taken_at)}
                 </p>
-                {c.url && (
-                  <span className="flex gap-3">
+                {(c.url || c.drive_url) && (
+                  <span className="flex flex-wrap gap-x-3">
                     {/* Reproducir dentro del recuadro pelearía con el botón de
                         selección: se abre aparte, donde el navegador pone sus
                         propios controles. */}
-                    <a
-                      href={c.url}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-xs underline text-cream/60 hover:text-cream"
-                    >
-                      Ver
-                    </a>
-                    <a href={c.url} download className="text-xs underline text-cream/60 hover:text-cream">
-                      Descargar
-                    </a>
+                    {c.url && (
+                      <>
+                        <a
+                          href={c.url}
+                          target="_blank"
+                          rel="noopener"
+                          className="text-xs underline text-cream/60 hover:text-cream"
+                        >
+                          Ver
+                        </a>
+                        <a href={c.url} download className="text-xs underline text-cream/60 hover:text-cream">
+                          Descargar
+                        </a>
+                      </>
+                    )}
+                    {/* La copia del respaldo: queda aunque el archivo salga de Supabase. */}
+                    {c.drive_url && (
+                      <a
+                        href={c.drive_url}
+                        target="_blank"
+                        rel="noopener"
+                        className="whitespace-nowrap text-xs underline text-cream/60 hover:text-cream"
+                      >
+                        Ver en Drive
+                      </a>
+                    )}
                   </span>
                 )}
               </li>
