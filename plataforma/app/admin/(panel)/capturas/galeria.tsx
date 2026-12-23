@@ -183,6 +183,11 @@ export function Galeria({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.url} alt="" className="aspect-[9/16] w-full object-cover" />
                     )
+                  ) : c.miniatura ? (
+                    // El archivo ya solo está en Drive: la miniatura guardada
+                    // muestra qué es, y se abre con "Ver en Drive".
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.miniatura} alt="" loading="lazy" className="aspect-[9/16] w-full object-cover" />
                   ) : (
                     <div className="flex aspect-[9/16] w-full items-center justify-center bg-cream/5 text-xs text-cream/40">
                       sin archivo

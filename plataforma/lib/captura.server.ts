@@ -298,6 +298,7 @@ export type CapturaGuardada = {
   campana: string | null;
   drive_url: string | null; // copia en Google Drive, si ya se respaldó
   url: string | null; // firmada, para ver la miniatura
+  miniatura: string | null; // firmada; solo cuando el archivo ya no está en Supabase
 };
 
 // Campañas que aparecen en las capturas, para armar el desplegable.
@@ -318,7 +319,7 @@ export async function listarCapturas(
   const db = createAdminClient();
   let q = db
     .from("historias_capturadas")
-    .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana, drive_url")
+    .select("id, username, ig_media_id, media_type, media_backup_path, taken_at, menciona_marca, menciones, captured_at, campana, drive_url, miniatura_path")
     .order("taken_at", { ascending: false })
     .limit(500);
   const creador = filtroCreador(filtro.username);
@@ -339,7 +340,16 @@ export async function listarCapturas(
           .createSignedUrl(r.media_backup_path, 3600);
         url = firmada?.signedUrl ?? null;
       }
-      return { ...r, menciones: r.menciones ?? [], url } as CapturaGuardada;
+      // Sin el archivo (ya quedó solo en Drive), la miniatura guardada
+      // muestra qué era sin tener que abrirlo.
+      let miniatura: string | null = null;
+      if (!url && r.miniatura_path) {
+        const { data: firmada } = await db.storage
+          .from(BUCKET)
+          .createSignedUrl(r.miniatura_path, 3600);
+        miniatura = firmada?.signedUrl ?? null;
+      }
+      return { ...r, menciones: r.menciones ?? [], url, miniatura } as CapturaGuardada;
     }),
   );
 }
@@ -354,17 +364,18 @@ export async function asignarCampana(ids: string[], campana: string | null): Pro
   return { actualizadas: count ?? 0 };
 }
 
-// Borra el archivo del bucket y luego la fila. Si el archivo ya no está, la
-// fila se borra igual: lo que importa es no dejar registros huérfanos.
+// Borra el archivo y su miniatura del bucket, y luego la fila. Si el archivo ya
+// no está, la fila se borra igual: lo que importa es no dejar registros
+// huérfanos. La copia en Drive no se toca.
 export async function eliminarCapturas(ids: string[]): Promise<{ borradas: number }> {
   const db = createAdminClient();
   const { data: filas } = await db
     .from("historias_capturadas")
-    .select("id, media_backup_path")
+    .select("id, media_backup_path, miniatura_path")
     .in("id", ids);
 
   const rutas = (filas ?? [])
-    .map((f) => f.media_backup_path as string | null)
+    .flatMap((f) => [f.media_backup_path as string | null, f.miniatura_path as string | null])
     .filter((p): p is string => Boolean(p));
   if (rutas.length) await db.storage.from(BUCKET).remove(rutas);
 
