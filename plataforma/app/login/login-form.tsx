@@ -1,21 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { t, type Lang } from "@/lib/i18n";
+import { rutaInterna } from "@/lib/ruta-interna";
 import { enviarAcceso } from "./actions";
 import { PasswordInput } from "../password-input";
 
-export function LoginForm({ lang }: { lang: Lang }) {
+export function LoginForm({ lang, enlaceVencido }: { lang: Lang; enlaceVencido: boolean }) {
   const tx = t(lang).login;
   const router = useRouter();
-  const [mode, setMode] = useState<"password" | "link">("password");
+  // Parte por el enlace: es lo que sirve a quien llega por primera vez, y crea
+  // la cuenta si no existe. La contraseña solo la tiene quien la creó en Ajustes.
+  const [mode, setMode] = useState<"password" | "link">("link");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(enlaceVencido ? tx.linkExpired : "");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -34,11 +36,12 @@ export function LoginForm({ lang }: { lang: Lang }) {
       }
       // /api/auth/ig es un route handler, no una página: el router del
       // cliente no sabe seguirlo hasta Instagram. Necesita navegación completa.
-      if (next?.startsWith("/api/")) {
-        window.location.assign(next);
+      const destino = rutaInterna(next, "/campana");
+      if (destino.startsWith("/api/")) {
+        window.location.assign(destino);
         return;
       }
-      router.push(next ?? "/campana");
+      router.push(destino);
       router.refresh();
     } else {
       const res = await enviarAcceso(email, next);
@@ -57,6 +60,10 @@ export function LoginForm({ lang }: { lang: Lang }) {
         {tx.eyebrow}
       </p>
       <h1 className="font-display mt-4 text-3xl font-semibold tracking-tight">{tx.title}</h1>
+
+      {!sent && mode === "link" && (
+        <p className="mt-4 leading-relaxed text-cream/80">{tx.introLink}</p>
+      )}
 
       {sent ? (
         <div className="mt-7 rounded-md border border-gold/50 bg-gold/10 p-5">
@@ -82,7 +89,13 @@ export function LoginForm({ lang }: { lang: Lang }) {
             disabled={loading}
             className="mt-2 inline-flex items-center justify-center gap-2.5 rounded-full bg-cream px-7 py-4 font-semibold text-wine transition hover:-translate-y-0.5 hover:bg-paper disabled:opacity-50 disabled:hover:translate-y-0"
           >
-            {loading ? tx.loading : mode === "password" ? tx.submit : tx.sendLink}
+            {loading
+              ? mode === "password"
+                ? tx.loading
+                : tx.sending
+              : mode === "password"
+                ? tx.submit
+                : tx.sendLink}
             {!loading && <span className="font-display italic">→</span>}
           </button>
           {error && (
@@ -102,13 +115,6 @@ export function LoginForm({ lang }: { lang: Lang }) {
           </button>
         </form>
       )}
-
-      <p className="mt-6 text-sm text-cream/60">
-        {tx.firstTime}{" "}
-        <Link href="/registro" className="font-semibold text-cream underline underline-offset-4">
-          {tx.join}
-        </Link>
-      </p>
     </main>
   );
 }

@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { ghlEnabled, findContactByEmail } from "@/lib/ghl.server";
 import { marcarDesconectado } from "@/lib/stories.server";
+import { logIg } from "@/lib/ig-log.server";
 
 // El creador dice "ya completé mi registro": verificamos que exista como
 // contacto en el CRM (el formulario de GHL lo crea) y marcamos registered_at.
@@ -56,8 +58,14 @@ export async function desconectarInstagram(): Promise<void> {
     .select("id")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (creator?.id) await marcarDesconectado(creator.id as string);
+  if (creator?.id) {
+    await marcarDesconectado(creator.id as string);
+    await logIg({ step: "desconectada", kind: "creator", uid: user.id });
+  }
 
   revalidatePath("/onboarding");
   revalidatePath("/campana");
+  // Sale de ?connected=1: con esa URL la pantalla parecía decir que la conexión
+  // había fallado.
+  redirect("/onboarding?desconectada=1");
 }

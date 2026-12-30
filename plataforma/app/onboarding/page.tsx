@@ -3,6 +3,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { ghlEnabled, findContactByEmail } from "@/lib/ghl.server";
 import { t } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n.server";
+import { pantallaConexion, RUTA_CAMBIAR_CUENTA } from "@/lib/ig-pantalla";
 import { desconectarInstagram } from "./actions";
 import { RegistroBoton } from "./registro-boton";
 import { LogoutButton } from "../logout-button";
@@ -15,9 +16,9 @@ const REGISTRO_FORM_URL = "https://link.seedings.cl/widget/form/ewXDwMDGrEnRlknS
 export default async function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; connected?: string }>;
+  searchParams: Promise<{ error?: string; connected?: string; desconectada?: string }>;
 }) {
-  const { error, connected } = await searchParams;
+  const { error, connected, desconectada } = await searchParams;
   const lang = await getLang();
   const tx = t(lang).onboarding;
 
@@ -34,6 +35,12 @@ export default async function OnboardingPage({
 
   let isRegistered = !!creator?.registered_at;
   const isConnected = !!creator?.ig_user_id;
+  const { cuentaSoltada, rutaConectar } = pantallaConexion({
+    isConnected,
+    connected,
+    desconectada,
+    error,
+  });
 
   // Auto-skip: si ya existe como contacto en el CRM (creadores históricos),
   // no le pedimos registrarse de nuevo.
@@ -101,8 +108,11 @@ export default async function OnboardingPage({
       <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight">{tx.title}</h1>
       <p className="mt-3 leading-relaxed text-cream/70">{tx.intro}</p>
 
-      {connected && !isConnected && (
-        <p className="mt-5 rounded-md border border-gold/50 bg-gold/10 p-4 text-sm">{tx.notSaved}</p>
+      {cuentaSoltada && (
+        <div className="mt-5 rounded-md border border-gold/50 bg-gold/10 p-4 text-sm leading-relaxed">
+          <p className="font-semibold text-paper">{tx.releasedTitle}</p>
+          <p className="mt-1">{tx.releasedBody}</p>
+        </div>
       )}
       {error && tx.errors[error] && (
         <p className="mt-5 rounded-md border border-terra/60 bg-terra/15 p-4 text-sm leading-relaxed">
@@ -137,13 +147,25 @@ export default async function OnboardingPage({
           </div>
         ) : (
           <a
-            href="/api/auth/ig"
+            href={rutaConectar}
             className="rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-wine transition hover:-translate-y-0.5 hover:bg-paper"
           >
             {tx.connect}
           </a>
         )}
       </div>
+
+      {isConnected && (
+        <p className="mt-3 text-sm text-cream/70">
+          {tx.wrongAccount}{" "}
+          <a
+            href={RUTA_CAMBIAR_CUENTA}
+            className="font-semibold text-cream underline underline-offset-4 hover:text-paper"
+          >
+            {tx.switchAccount}
+          </a>
+        </p>
+      )}
 
       {/* Card TikTok (próximamente) */}
       <div className="mt-3 flex items-center gap-4 rounded-md border border-cream/10 bg-wine-deep/30 p-5 opacity-60">
