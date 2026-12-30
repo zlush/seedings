@@ -41,19 +41,22 @@ const es = {
   login: {
     eyebrow: "Seedings Lab · Creadores",
     title: "Entra a tu cuenta",
+    introLink:
+      "Escribe tu correo y te mandamos un enlace para entrar. No necesitas contraseña, aunque sea tu primera vez.",
     sentA: "Te enviamos un enlace a",
-    sentB: "desde Seedings. Ábrelo desde este dispositivo para entrar. (Revisa spam si no aparece.)",
+    sentB: "desde Seedings. Ábrelo en este mismo teléfono o computador y toca “Entrar a Seedings”. (Revisa spam si no aparece.)",
     emailPlaceholder: "tu@correo.cl",
     passwordPlaceholder: "Tu contraseña",
     loading: "Entrando…",
     submit: "Entrar",
-    sendLink: "Enviarme enlace de acceso",
+    sendLink: "Enviarme el enlace",
+    sending: "Enviando…",
+    linkExpired:
+      "Ese enlace ya se usó o venció: cada uno sirve una sola vez. Escribe tu correo y te mandamos otro.",
     error:
       "Correo o contraseña incorrectos. ¿Aún no tienes contraseña? Entra con enlace y créala en Ajustes.",
-    toLink: "¿Sin contraseña u olvidada? Entrar con enlace al correo",
-    toPassword: "Prefiero entrar con contraseña",
-    firstTime: "¿Primera vez?",
-    join: "Únete a la red de creadores",
+    toLink: "No tengo contraseña: entrar con un enlace al correo",
+    toPassword: "Ya tengo contraseña",
   },
 
   onboarding: {
@@ -61,7 +64,11 @@ const es = {
     title: "Conecta tus redes sociales",
     intro:
       "Vincula tu cuenta para que midamos tus Stories automáticamente. La autorización la maneja Meta — nosotros nunca vemos tu contraseña.",
-    notSaved: "Se completó la autorización pero no quedó registrada. Reintenta.",
+    releasedTitle: "Ahora no tienes ninguna cuenta conectada.",
+    releasedBody:
+      "Toca Conectar y entra con la cuenta que quieres usar. Si Instagram te muestra otra, abre instagram.com en este mismo navegador, cambia de cuenta ahí y vuelve.",
+    wrongAccount: "¿No es la cuenta que querías?",
+    switchAccount: "Cambiar de cuenta",
     ownPassword: "Entras con tu propia clave de Instagram",
     connectedAs: (u: string) => `Conectado como @${u}`,
     disconnect: "Desconectar",
@@ -235,19 +242,22 @@ const en: Textos = {
   login: {
     eyebrow: "Seedings Lab · Creators",
     title: "Sign in to your account",
+    introLink:
+      "Enter your email and we'll send you a link to sign in. You don't need a password, even if it's your first time.",
     sentA: "We sent a link to",
-    sentB: "from Seedings. Open it on this device to sign in. (Check your spam folder if you don't see it.)",
+    sentB: "from Seedings. Open it on this same phone or computer and tap “Entrar a Seedings”. (Check your spam folder if you don't see it.)",
     emailPlaceholder: "you@email.com",
     passwordPlaceholder: "Your password",
     loading: "Signing in…",
     submit: "Sign in",
-    sendLink: "Email me a sign-in link",
+    sendLink: "Email me the link",
+    sending: "Sending…",
+    linkExpired:
+      "That link was already used or has expired: each one works only once. Enter your email and we'll send you another.",
     error:
       "Wrong email or password. Don't have a password yet? Sign in with an email link and create one in Settings.",
-    toLink: "No password, or forgot it? Sign in with an email link",
-    toPassword: "I'd rather sign in with my password",
-    firstTime: "First time here?",
-    join: "Join the creator network",
+    toLink: "I don't have a password: sign in with an email link",
+    toPassword: "I already have a password",
   },
 
   onboarding: {
@@ -255,7 +265,11 @@ const en: Textos = {
     title: "Connect your social accounts",
     intro:
       "Link your account so we can measure your Stories automatically. Authorization is handled by Meta — we never see your password.",
-    notSaved: "The authorization went through but wasn't saved. Please try again.",
+    releasedTitle: "You don't have any account connected right now.",
+    releasedBody:
+      "Tap Connect and log in with the account you want to use. If Instagram shows a different one, open instagram.com in this same browser, switch accounts there and come back.",
+    wrongAccount: "Not the account you wanted?",
+    switchAccount: "Switch account",
     ownPassword: "You sign in with your own Instagram password",
     connectedAs: (u: string) => `Connected as @${u}`,
     disconnect: "Disconnect",

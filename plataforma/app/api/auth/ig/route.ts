@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/admin";
 import { siteUrl } from "@/lib/site-url";
 import { isInAppBrowser } from "@/lib/inapp";
 import { signState } from "@/lib/oauth-state";
+import { logIg } from "@/lib/ig-log.server";
 
 // Business Login for Instagram: el creador entra con SU clave de Instagram.
 // Sin Facebook, sin páginas. Instagram maneja la conversión a cuenta profesional.
@@ -29,7 +30,10 @@ export async function GET(request: NextRequest) {
   // La sesión se exige ANTES de mandar a Instagram. Antes se descubría al
   // volver, cuando el código de Instagram ya estaba gastado y no había cómo
   // recuperar el intento.
-  const isBrand = new URL(request.url).searchParams.get("brand") === "1";
+  const params = new URL(request.url).searchParams;
+  const isBrand = params.get("brand") === "1";
+  // ?cambiar=1: quiere conectar OTRA cuenta, no la que tenga abierta el navegador.
+  const cambiar = params.get("cambiar") === "1";
   const supabase = await createClient();
   const {
     data: { user },
@@ -60,6 +64,10 @@ export async function GET(request: NextRequest) {
     `scope=${encodeURIComponent((isBrand ? BRAND_SCOPES : CREATOR_SCOPES).join(","))}`,
     "response_type=code",
     `state=${state}`,
+    // Documentado por Meta: obliga a entrar de nuevo aunque ya haya una sesión de
+    // Instagram abierta. Solo al cambiar de cuenta; la primera vez sería un paso
+    // de más.
+    ...(cambiar ? ["force_reauth=true"] : []),
   ].join("&");
   // En el celular, los links de instagram.com los abre la app de Instagram, que
   // descarta la pantalla de permisos. Instagram publica sus excepciones en
@@ -69,6 +77,14 @@ export async function GET(request: NextRequest) {
   // El fragmento no llega al servidor y el navegador lo conserva en el 302
   // que Instagram hace a /oauth/authorize/third_party/.
   const dialog = `https://www.instagram.com/oauth/authorize/?${query}#weblink`;
+
+  await logIg({
+    step: "inicio",
+    kind: isBrand ? "brand" : "creator",
+    uid: user.id,
+    cambiar,
+    user_agent: (request.headers.get("user-agent") ?? "").slice(0, 200),
+  });
 
   const res = NextResponse.redirect(dialog);
   // Solo una pista para el canje: si la cookie no vuelve, el callback

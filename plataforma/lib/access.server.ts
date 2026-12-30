@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { ghlEnabled, upsertContactFields, sendGhlEmail } from "@/lib/ghl.server";
 import { siteUrl } from "@/lib/site-url";
 import { emailHtml } from "@/lib/email-template";
+import { rutaInterna } from "@/lib/ruta-interna";
 
 // ============================================================================
 // Acceso por correo SIN SMTP de Supabase: generamos el magic link nosotros
@@ -125,7 +126,7 @@ export async function sendAccessEmail(
   if (error || !data.properties) return { error: "No pudimos generar tu acceso. Reintenta." };
 
   const base = siteUrl();
-  const next = encodeURIComponent(opts.next ?? "/onboarding");
+  const next = encodeURIComponent(rutaInterna(opts.next, "/onboarding"));
   const link = `${base}/auth/confirm?token_hash=${data.properties.hashed_token}&type=magiclink&next=${next}`;
 
   // 3) Contacto en el CRM + correo desde m.seedings.cl.

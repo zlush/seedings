@@ -6,17 +6,10 @@ import { INSTAGRAM_APP_ID } from "@/lib/ig-app";
 import { siteUrl } from "@/lib/site-url";
 import { verifyState } from "@/lib/oauth-state";
 import { validarCuentaCreador } from "@/lib/ig-conexion";
+import { logIg } from "@/lib/ig-log.server";
 
 // Callback del Business Login for Instagram:
 // code → token corto → token largo (60d) → perfil → guardar cifrado.
-// Deja rastro en webhook_events. Sin esto, los fallos previos al canje
-// (state, sesión) desaparecían sin dejar nada que diagnosticar.
-async function logDebug(payload: Record<string, unknown>) {
-  try {
-    await createAdminClient().from("webhook_events").insert({ field: "debug_ig_token", payload });
-  } catch {}
-}
-
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const origin = url.origin;
@@ -27,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const igError = url.searchParams.get("error");
   if (igError) {
-    await logDebug({
+    await logIg({
       step: "dialog_denied",
       error: igError,
       reason: url.searchParams.get("error_reason"),
@@ -52,7 +45,7 @@ export async function GET(request: NextRequest) {
   };
 
   if (!code || !verified.ok) {
-    await logDebug({
+    await logIg({
       step: "state",
       has_code: Boolean(code),
       has_state: Boolean(state),
@@ -138,7 +131,7 @@ export async function GET(request: NextRequest) {
         return fetch(u);
       });
 
-      await logDebug({
+      await logIg({
         step: "token_exchange",
         status: shortRes.status,
         ...short,
@@ -191,7 +184,7 @@ export async function GET(request: NextRequest) {
         },
         { onConflict: "ig_user_id" },
       );
-      await logDebug({ step: error ? "save_error" : "ok", kind, username: me.username, age_ms: ageMs, ...diag });
+      await logIg({ step: error ? "save_error" : "ok", kind, username: me.username, age_ms: ageMs, ...diag });
       const res = NextResponse.redirect(`${origin}/admin?brand=${error ? "error" : "ok"}`);
       res.cookies.delete("ig_redirect_uri");
       return res;
@@ -201,7 +194,7 @@ export async function GET(request: NextRequest) {
     const { data: marcas } = await db.from("brand_accounts").select("ig_user_id, username");
     const validacion = validarCuentaCreador({ igUserId, username: me.username }, marcas ?? []);
     if (!validacion.ok) {
-      await logDebug({ step: "rechazada", motivo: validacion.error, username: me.username, age_ms: ageMs, ...diag });
+      await logIg({ step: "rechazada", motivo: validacion.error, username: me.username, age_ms: ageMs, ...diag });
       return back(validacion.error);
     }
 
@@ -219,7 +212,7 @@ export async function GET(request: NextRequest) {
       },
       { onConflict: "user_id" },
     );
-    await logDebug({
+    await logIg({
       step: error ? "save_error" : "ok",
       kind,
       username: me.username,
@@ -239,7 +232,7 @@ export async function GET(request: NextRequest) {
     res.cookies.delete("ig_redirect_uri");
     return res;
   } catch (e) {
-    await logDebug({ step: "graph", error: e instanceof Error ? e.message : String(e), age_ms: ageMs, ...diag });
+    await logIg({ step: "graph", error: e instanceof Error ? e.message : String(e), age_ms: ageMs, ...diag });
     return back("graph");
   }
 }
